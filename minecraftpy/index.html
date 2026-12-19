@@ -1,58 +1,60 @@
 <html lang="en"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Select a Version</title>
+    <title>Minecraft Python — Version Selector</title>
     <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Inter Font -->
+    <!-- Load Inter & JetBrains Mono Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     }
                 }
             }
         }
     </script>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.-bottom-24{bottom:-6rem}.-left-24{left:-6rem}.-right-24{right:-6rem}.-top-24{top:-6rem}.right-0{right:0px}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-8{margin-bottom:2rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-12{height:3rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-96{height:24rem}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-96{width:24rem}.w-full{width:100%}.max-w-md{max-width:28rem}.cursor-pointer{cursor:pointer}.appearance-none{-webkit-appearance:none;appearance:none}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-indigo-500\/20{border-color:rgb(99 102 241 / 0.2)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.bg-cyan-600\/15{background-color:rgb(8 145 178 / 0.15)}.bg-indigo-500\/10{background-color:rgb(99 102 241 / 0.1)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/15{background-color:rgb(79 70 229 / 0.15)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pr-10{padding-right:2.5rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-2{text-underline-offset:2px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-600\/20{--tw-shadow-color:rgb(79 70 229 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-indigo-500\/30 *::selection{background-color:rgb(99 102 241 / 0.3)}.selection\:text-indigo-200 *::selection{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-500\/30::selection{background-color:rgb(99 102 241 / 0.3)}.selection\:text-indigo-200::selection{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.hover\:border-slate-600:hover{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:text-indigo-300:hover{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-cyan-200:hover{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.focus\:ring-indigo-500\/25:focus{--tw-ring-color:rgb(99 102 241 / 0.25)}.focus\:ring-offset-2:focus{--tw-ring-offset-width:2px}.focus\:ring-offset-slate-900:focus{--tw-ring-offset-color:#0f172a}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}}</style></head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 sm:p-6 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.-bottom-24{bottom:-6rem}.-left-24{left:-6rem}.-right-24{right:-6rem}.-top-24{top:-6rem}.right-0{right:0px}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-7{margin-bottom:1.75rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-12{height:3rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-80{height:20rem}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-80{width:20rem}.w-full{width:100%}.max-w-sm{max-width:24rem}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.appearance-none{-webkit-appearance:none;appearance:none}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-emerald-500\/20{border-color:rgb(16 185 129 / 0.2)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/10{background-color:rgb(5 150 105 / 0.1)}.bg-slate-700\/20{background-color:rgb(51 65 85 / 0.2)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pr-10{padding-right:2.5rem}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-900\/30{--tw-shadow-color:rgb(6 78 59 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-emerald-500\/30 *::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200 *::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.selection\:bg-emerald-500\/30::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.hover\:border-slate-600:hover{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129 / var(--tw-ring-opacity, 1))}.focus\:ring-emerald-500\/20:focus{--tw-ring-color:rgb(16 185 129 / 0.2)}.focus\:ring-offset-2:focus{--tw-ring-offset-width:2px}.focus\:ring-offset-slate-900:focus{--tw-ring-offset-color:#0f172a}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}}</style></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 sm:p-6 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-    <!-- Subtle Ambient Background Glow -->
+    <!-- Subtle Ambient Glow -->
     <div class="fixed inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-cyan-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute -top-24 -left-24 w-80 h-80 bg-emerald-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-slate-700/20 rounded-full blur-3xl"></div>
     </div>
 
     <!-- Main Centered Card -->
-    <main class="relative w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
-        
-        <!-- Header Icon & Title -->
-        <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 mb-4">
+    <main class="relative w-full max-w-sm bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+
+        <!-- Header -->
+        <div class="text-center mb-7">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-4">
+                <!-- Simple Block/Code Icon (SVG) -->
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
                 </svg>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-white">Select a Version</h1>
-            <p class="text-sm text-slate-400 mt-1.5">Choose a release file from the list below or enter a custom filename to navigate.</p>
+            <h1 class="text-xl font-bold tracking-tight text-white">Minecraft Python</h1>
+            <p class="text-sm text-slate-400 mt-1">Select a version to open.</p>
         </div>
 
-        <!-- Version Selection Form -->
+        <!-- Selector Form -->
         <form id="versionForm" class="space-y-5">
-            
-            <!-- Dropdown Selector -->
+
+            <!-- Version Dropdown -->
             <div>
-                <label for="versionSelect" class="block text-sm font-medium text-slate-300 mb-2">
-                    Available Versions
+                <label for="versionSelect" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-2">
+                    Version
                 </label>
                 <div class="relative">
-                    <select id="versionSelect" class="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 rounded-xl px-4 py-3 pr-10 text-sm text-white outline-none transition-all cursor-pointer"><option value="ver1.py" class="bg-slate-900 text-white">ver1.py</option><option value="ver2.py" class="bg-slate-900 text-white">ver2.py</option><option value="ver3.py" class="bg-slate-900 text-white">ver3.py</option><option value="ver4.py" class="bg-slate-900 text-white">ver4.py</option></select>
-                    <!-- Custom Dropdown Chevron -->
+                    <select id="versionSelect" class="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-3 pr-10 text-sm font-mono text-white outline-none transition-all cursor-pointer"><option value="ver1.py" class="bg-slate-900 text-white">ver1.py</option><option value="ver2.py" class="bg-slate-900 text-white">ver2.py</option><option value="ver3.py" class="bg-slate-900 text-white">ver3.py</option></select>
+                    <!-- Chevron Icon -->
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -61,39 +63,18 @@
                 </div>
             </div>
 
-            <!-- Optional Custom Version Input -->
-            <div>
-                <div class="flex items-center justify-between mb-2">
-                    <label for="customVersion" class="block text-sm font-medium text-slate-300">
-                        Custom Filename <span class="text-slate-500 font-normal">(optional)</span>
-                    </label>
-                    <button type="button" id="clearCustomBtn" class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors hidden">
-                        Clear
-                    </button>
-                </div>
-                <input type="text" id="customVersion" placeholder="e.g., ver5_beta.py" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 hover:border-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all">
+            <!-- Subtle Live Path Preview -->
+            <div class="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3.5 py-2.5">
+                <span class="text-xs text-slate-500 shrink-0">Path</span>
+                <code id="pathPreview" class="text-xs font-mono text-emerald-400 truncate">./minecraftpy/ver1.py</code>
             </div>
 
-            <!-- Destination URL Preview Box -->
-            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Destination Preview</span>
-                    <button type="button" id="copyBtn" class="text-xs font-medium text-slate-400 hover:text-white transition-colors flex items-center gap-1" title="Copy path">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                        </svg>
-                        <span id="copyText">Copy</span>
-                    </button>
-                </div>
-                <code id="urlPreview" class="block text-sm font-mono text-cyan-400 break-all">file:///C:/Users/Bennypc/Downloads/ver1.py</code>
-            </div>
+            <!-- Inline Status Banner (Shown on Redirect or Preview Mode) -->
+            <div id="statusMessage" class="hidden rounded-xl px-4 py-3 text-xs leading-relaxed border transition-all break-words"></div>
 
-            <!-- Inline Feedback / Status Message Box -->
-            <div id="statusMessage" class="rounded-xl px-4 py-3 text-xs font-medium border transition-all break-words bg-indigo-500/10 border-indigo-500/30 text-indigo-200"><p>Simulated redirect (preview/sandbox mode): would navigate to "file:///C:/Users/Bennypc/Downloads/ver1.py". Use the link below to open it directly:</p><a href="file:///C:/Users/Bennypc/Downloads/ver1.py" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-2 text-cyan-300 hover:text-cyan-200 underline underline-offset-2 font-mono break-all cursor-pointer">Open file:///C:/Users/Bennypc/Downloads/ver1.py</a></div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-indigo-600/20 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer">
-                <span>Go to Version</span>
+            <!-- Prominent Open Version Button -->
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-emerald-900/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <span>Open Version</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                 </svg>
@@ -105,91 +86,67 @@
     <script>
         /**
          * ============================================================
-         * CONFIGURATION — Edit these values to customize your redirector
+         * CONFIGURATION — Edit these values to update your versions
          * ============================================================
          */
+        const BASE_PATH = "./minecraftpy/";
 
-        // Base path or URL prefix prepended to every filename.
-        // Examples:
-        //   "./"                 -> same folder (e.g., ./ver1.py)
-        //   "./versions/"        -> subfolder (e.g., ./versions/ver1.py)
-        //   "https://example.com/files/" -> external URL
-        const BASE_PATH = "./";
-
-        // List of version filenames shown in the dropdown menu.
-        // Add, remove, or reorder strings in this array as needed.
         const VERSIONS = [
             "ver1.py",
             "ver2.py",
-            "ver3.py",
-            "ver4.py"
+            "ver3.py"
         ];
 
         /**
          * ============================================================
-         * DOM ELEMENTS & STATE
+         * DOM REFERENCES
          * ============================================================
          */
         const versionSelect = document.getElementById("versionSelect");
-        const customVersionInput = document.getElementById("customVersion");
-        const clearCustomBtn = document.getElementById("clearCustomBtn");
-        const urlPreview = document.getElementById("urlPreview");
+        const pathPreview = document.getElementById("pathPreview");
         const versionForm = document.getElementById("versionForm");
         const statusMessage = document.getElementById("statusMessage");
-        const copyBtn = document.getElementById("copyBtn");
-        const copyText = document.getElementById("copyText");
 
         /**
-         * Populates the <select> dropdown using the VERSIONS array.
+         * Populates the dropdown menu with entries from VERSIONS.
          */
-        function populateDropdown() {
+        function populateVersions() {
             versionSelect.innerHTML = "";
-            VERSIONS.forEach((version) => {
+            VERSIONS.forEach((file) => {
                 const option = document.createElement("option");
-                option.value = version;
-                option.textContent = version;
+                option.value = file;
+                option.textContent = file;
                 option.className = "bg-slate-900 text-white";
                 versionSelect.appendChild(option);
             });
         }
 
         /**
-         * Computes the full destination URL/path based on the active input.
-         * Prioritizes the custom filename input if it is non-empty.
-         * Defaults BASE_PATH to "./" if left empty.
-         * @returns {string} The resolved destination path, or "" if no filename is provided.
+         * Builds the target path "./minecraftpy/[filename]".
+         * @returns {string}
          */
-        function getDestinationPath() {
-            const customValue = customVersionInput.value.trim();
-            const selectedFile = customValue.length > 0 ? customValue : (versionSelect.value || "").trim();
-
-            if (!selectedFile) return "";
-
-            // If user entered a full URL (e.g., https://...), use it directly
-            if (/^https?:\/\//i.test(selectedFile)) {
-                return selectedFile;
-            }
-
-            // Safely default BASE_PATH to "./" if empty
-            const effectiveBase = (BASE_PATH || "").trim() || "./";
-
-            // Ensure clean joining of effectiveBase and selectedFile
-            const normalizedBase = effectiveBase.endsWith("/") 
-                ? effectiveBase 
-                : effectiveBase + "/";
-            const normalizedFile = selectedFile.startsWith("/") 
-                ? selectedFile.slice(1) 
-                : selectedFile;
-
-            return normalizedBase + normalizedFile;
+        function getTargetPath() {
+            const filename = (versionSelect.value || "").trim();
+            if (!filename) return "";
+            const base = BASE_PATH.endsWith("/") ? BASE_PATH : BASE_PATH + "/";
+            const cleanFile = filename.startsWith("/") ? filename.slice(1) : filename;
+            return base + cleanFile;
         }
 
         /**
-         * Detects if the app is running inside a sandboxed preview (blob:, about:, data:, or file: origin)
-         * or inside an iframe where direct relative navigation may fail or be blocked.
-         * @returns {boolean} True if in a sandboxed/preview environment.
+         * Updates the subtle live path preview text.
          */
-        function isSandboxedEnvironment() {
+        function updatePreview() {
+            const target = getTargetPath();
+            pathPreview.textContent = target || "No version selected";
+        }
+
+        /**
+         * Detects sandboxed or non-standard preview environments (blob:, data:, about:, null origin, iframe).
+         * Prevents "Failed to set the 'href' property on 'Location'" errors.
+         * @returns {boolean}
+         */
+        function isSandboxedPreview() {
             try {
                 const href = window.location.href || "";
                 const origin = window.location.origin || "";
@@ -202,208 +159,66 @@
         }
 
         /**
-         * Resolves a target path into a validated URL string using new URL().
-         * Handles sandboxed/blob/about origins gracefully without throwing.
-         * @param {string} target - The raw destination path or URL.
-         * @returns {{ url: string, isAbsolute: boolean, isSimulated: boolean }}
+         * Shows an inline status banner without using alert().
+         * @param {string} message
+         * @param {"info"|"success"|"error"} type
          */
-        function resolveSafeUrl(target) {
-            const trimmedTarget = (target || "").trim();
-            if (!trimmedTarget) {
-                return { url: "", isAbsolute: false, isSimulated: true };
-            }
-
-            // Already a full http/https URL
-            if (/^https?:\/\//i.test(trimmedTarget)) {
-                try {
-                    const parsed = new URL(trimmedTarget);
-                    return { url: parsed.href, isAbsolute: true, isSimulated: false };
-                } catch (e) {
-                    return { url: "", isAbsolute: false, isSimulated: true };
-                }
-            }
-
-            // Try resolving relative to window.location.href if origin is valid
-            try {
-                const baseHref = window.location.href;
-                if (baseHref && !/^(about:|blob:|data:)/i.test(baseHref)) {
-                    const parsed = new URL(trimmedTarget, baseHref);
-                    if (parsed.href && /^https?:\/\//i.test(parsed.href)) {
-                        return { url: parsed.href, isAbsolute: true, isSimulated: isSandboxedEnvironment() };
-                    }
-                    return { url: parsed.href, isAbsolute: true, isSimulated: true };
-                }
-            } catch (e) {
-                // Fall through to safe fallback resolution
-            }
-
-            // Fallback for about:srcdoc, blob:, or restricted sandboxed iframes
-            return {
-                url: trimmedTarget,
-                isAbsolute: false,
-                isSimulated: true
-            };
-        }
-
-        /**
-         * Updates the destination preview box and toggles the clear button.
-         */
-        function updatePreview() {
-            const customValue = customVersionInput.value.trim();
-            clearCustomBtn.classList.toggle("hidden", customValue.length === 0);
-
-            const rawTarget = getDestinationPath();
-            if (!rawTarget) {
-                urlPreview.textContent = "No version selected";
-                return;
-            }
-
-            const resolved = resolveSafeUrl(rawTarget);
-            urlPreview.textContent = resolved.url || rawTarget;
-        }
-
-        /**
-         * Displays an inline status banner without using alert().
-         * @param {string} message - Message text to display.
-         * @param {"info"|"error"|"success"} type - Styling variant.
-         * @param {string} [fallbackUrl] - Optional URL to render as a clickable fallback link.
-         */
-        function showStatus(message, type = "info", fallbackUrl = "") {
+        function showStatus(message, type = "info") {
             const styles = {
-                info: "bg-indigo-500/10 border-indigo-500/30 text-indigo-200",
+                info: "bg-slate-800/80 border-slate-700 text-slate-200",
                 success: "bg-emerald-500/10 border-emerald-500/30 text-emerald-200",
                 error: "bg-rose-500/10 border-rose-500/30 text-rose-200"
             };
-            statusMessage.className = `rounded-xl px-4 py-3 text-xs font-medium border transition-all break-words ${styles[type] || styles.info}`;
-            statusMessage.innerHTML = "";
-
-            const textEl = document.createElement("p");
-            textEl.textContent = message;
-            statusMessage.appendChild(textEl);
-
-            if (fallbackUrl) {
-                const isRelativeLocal = !/^https?:\/\//i.test(fallbackUrl);
-                const linkEl = document.createElement("a");
-                linkEl.href = fallbackUrl;
-                linkEl.target = "_blank";
-                linkEl.rel = "noopener noreferrer";
-                linkEl.className = "inline-flex items-center gap-1 mt-2 text-cyan-300 hover:text-cyan-200 underline underline-offset-2 font-mono break-all cursor-pointer";
-                linkEl.textContent = `Open ${fallbackUrl}`;
-
-                // Prevent Canvas preview from throwing "Can't open './ver1.py'" on relative links
-                if (isRelativeLocal && isSandboxedEnvironment()) {
-                    linkEl.addEventListener("click", (e) => {
-                        e.preventDefault();
-                        showStatus(
-                            `Preview notice: "${fallbackUrl}" is a relative local file, so the single-file Canvas preview cannot open it. Host this HTML file alongside your version files (or open it directly in a browser) to navigate automatically.`,
-                            "info"
-                        );
-                    });
-                }
-
-                statusMessage.appendChild(linkEl);
-            }
-
+            statusMessage.className = `rounded-xl px-4 py-3 text-xs leading-relaxed border transition-all break-words ${styles[type] || styles.info}`;
+            statusMessage.textContent = message;
             statusMessage.classList.remove("hidden");
-        }
-
-        /**
-         * Copies the previewed URL to the clipboard using document.execCommand('copy').
-         */
-        function copyDestinationPath() {
-            const textToCopy = getDestinationPath();
-            if (!textToCopy) return;
-
-            try {
-                const tempInput = document.createElement("textarea");
-                tempInput.value = textToCopy;
-                tempInput.style.position = "fixed";
-                tempInput.style.opacity = "0";
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                document.execCommand("copy");
-                document.body.removeChild(tempInput);
-
-                copyText.textContent = "Copied!";
-                setTimeout(() => {
-                    copyText.textContent = "Copy";
-                }, 1500);
-            } catch (err) {
-                showStatus("Could not copy path automatically.", "error");
-            }
         }
 
         /**
          * Event Listeners
          */
         versionSelect.addEventListener("change", () => {
-            // Switching the dropdown clears any inline status
             statusMessage.classList.add("hidden");
             updatePreview();
         });
-
-        customVersionInput.addEventListener("input", () => {
-            statusMessage.classList.add("hidden");
-            updatePreview();
-        });
-
-        clearCustomBtn.addEventListener("click", () => {
-            customVersionInput.value = "";
-            customVersionInput.focus();
-            updatePreview();
-        });
-
-        copyBtn.addEventListener("click", copyDestinationPath);
 
         versionForm.addEventListener("submit", (event) => {
             event.preventDefault();
-            const rawTarget = getDestinationPath();
+            const targetPath = getTargetPath();
 
-            // 1. Validate non-empty filename
-            if (!rawTarget) {
-                showStatus("Please select a version or enter a custom filename before continuing.", "error");
+            if (!targetPath) {
+                showStatus("Please select a version first.", "error");
                 return;
             }
 
-            // 2. Resolve and validate URL safely
-            const resolved = resolveSafeUrl(rawTarget);
-            const targetUrl = resolved.url;
-
-            if (!targetUrl) {
-                showStatus(`Could not build a valid URL from "${rawTarget}". Please check the filename and BASE_PATH.`, "error");
-                return;
-            }
-
-            // 3. Handle sandboxed preview / iframe environments gracefully
-            if (resolved.isSimulated) {
+            // If running inside a sandboxed preview (blob:, data:, about:, iframe),
+            // display a clean inline status instead of attempting a blocked redirect.
+            if (isSandboxedPreview()) {
                 showStatus(
-                    `Simulated redirect (preview/sandbox mode): would navigate to "${targetUrl}". Use the link below to open it directly:`,
-                    "info",
-                    targetUrl
+                    `Preview mode: Would navigate to "${targetPath}" when hosted or opened locally.`,
+                    "info"
                 );
                 return;
             }
 
-            // 4. Attempt direct navigation with full try/catch safety
+            // Navigate safely using URL validation
             try {
-                // Final validation check using new URL()
-                const validated = new URL(targetUrl, window.location.href);
-                if (!validated.href) {
-                    throw new Error("Resolved URL is empty.");
+                const resolvedUrl = new URL(targetPath, window.location.href);
+                if (!resolvedUrl.href) {
+                    throw new Error("Empty URL");
                 }
-                showStatus(`Redirecting to ${validated.href}...`, "success", validated.href);
-                window.location.href = validated.href;
+                showStatus(`Opening ${targetPath}...`, "success");
+                window.location.href = resolvedUrl.href;
             } catch (err) {
                 showStatus(
-                    `Direct navigation is unavailable in this environment (${err.message}). You can try opening the target directly:`,
-                    "info",
-                    targetUrl
+                    `Could not redirect automatically in this browser context. Target path: "${targetPath}".`,
+                    "info"
                 );
             }
         });
 
-        // Initialize application
-        populateDropdown();
+        // Initialize
+        populateVersions();
         updatePreview();
     </script>
 
