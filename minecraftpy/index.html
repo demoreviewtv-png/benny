@@ -42,6 +42,13 @@
             opacity: 0;
         }
 
+        /* Returning from top after download */
+        .card-wrapper.is-returning {
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            transform: translateY(0) scale(1) rotate(0deg);
+            opacity: 1;
+        }
+
         /* Card inner content fade as envelope closes */
         .card-content {
             transition: opacity 0.35s ease, transform 0.45s ease;
@@ -299,7 +306,7 @@
                             Version
                         </label>
                         <div class="relative">
-                            <select id="versionSelect" class="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-3 pr-10 text-sm font-mono text-white outline-none transition-all cursor-pointer"><option value="ver1.py" class="bg-slate-900 text-white">ver1.py</option><option value="ver2.py" class="bg-slate-900 text-white">ver2.py</option><option value="ver3.py" class="bg-slate-900 text-white">ver3.py</option><option value="ver4.py" class="bg-slate-900 text-white">ver4.py</option><option value="latest.py" class="bg-slate-900 text-white">latest.py</option></select>
+                            <select id="versionSelect" class="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-3 pr-10 text-sm font-mono text-white outline-none transition-all cursor-pointer"><option value="ver1.py">ver1.py</option><option value="ver2.py">ver2.py</option><option value="ver3.py">ver3.py</option><option value="ver4.py">ver4.py</option><option value="latest.py">latest.py</option></select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -509,94 +516,81 @@
             let activeTargetPath = "";
 
             /**
-             * Populates the dropdown menu from VERSIONS.
+             * Populates the version dropdown from the VERSIONS array.
              */
             function populateVersions() {
                 versionSelect.innerHTML = "";
-                VERSIONS.forEach((file) => {
+                VERSIONS.forEach((version) => {
                     const option = document.createElement("option");
-                    option.value = file;
-                    option.textContent = file;
-                    option.className = "bg-slate-900 text-white";
+                    option.value = version;
+                    option.textContent = version;
                     versionSelect.appendChild(option);
                 });
             }
 
             /**
-             * Builds "./minecraftpy/[filename]".
-             * @returns {string}
-             */
-            function getTargetPath() {
-                const filename = (versionSelect.value || "").trim();
-                if (!filename) return "";
-                const base = BASE_PATH.endsWith("/") ? BASE_PATH : BASE_PATH + "/";
-                const cleanFile = filename.startsWith("/") ? filename.slice(1) : filename;
-                return base + cleanFile;
-            }
-
-            /**
-             * Updates the live destination path preview inside the card.
+             * Updates the live destination path preview.
              */
             function updatePreview() {
-                const target = getTargetPath();
-                pathPreview.textContent = target || "No version selected";
+                const selected = versionSelect.value || "";
+                activeTargetPath = `${BASE_PATH}${selected}`;
+                pathPreview.textContent = activeTargetPath;
             }
 
             /**
-             * Calculates whether the ticket is currently near/over the hand zone.
+             * Checks whether the dragged ticket overlaps with the catching hand zone.
              * @returns {boolean}
              */
             function isOverHand() {
                 const ticketRect = ticketCard.getBoundingClientRect();
                 const handRect = handZone.getBoundingClientRect();
-
-                const tCenterX = ticketRect.left + ticketRect.width / 2;
-                const tCenterY = ticketRect.top + ticketRect.height / 2;
-                const hCenterX = handRect.left + handRect.width * 0.45;
-                const hCenterY = handRect.top + handRect.height * 0.45;
-
-                const dist = Math.hypot(tCenterX - hCenterX, tCenterY - hCenterY);
-                return dist < 135;
+                return !(
+                    ticketRect.right < handRect.left + 20 ||
+                    ticketRect.left > handRect.right - 20 ||
+                    ticketRect.bottom < handRect.top + 20 ||
+                    ticketRect.top > handRect.bottom - 20
+                );
             }
 
             /**
-             * Step 1 & 2: Fold card into origami letter, seal it, and fly upward off screen.
-             * Step 3: Reveal the draggable ticket and slide the hand into the bottom-right corner.
+             * Step 1 -> 3: Folds the card into a letter, flies it off the top,
+             * then reveals the draggable ticket and the catching hand.
              */
             function startOrigamiSequence() {
                 if (isSequenceActive) return;
-                const filename = (versionSelect.value || "").trim();
-                activeTargetPath = getTargetPath();
-                if (!activeTargetPath) return;
+                const selected = versionSelect.value;
+                if (!selected) return;
 
                 isSequenceActive = true;
                 openBtn.disabled = true;
+                activeTargetPath = `${BASE_PATH}${selected}`;
 
-                // Update ticket details
-                ticketVersionBadge.textContent = filename;
+                // Populate ticket text
+                ticketVersionBadge.textContent = selected;
                 ticketPath.textContent = activeTargetPath;
 
-                // Step 1: Fold into letter & close flap + stamp wax seal
+                // Fold card into envelope
                 cardWrapper.classList.add("is-folded");
 
-                // Step 2: Shoot upward off screen
+                // Fly envelope off top of screen after fold completes
                 setTimeout(() => {
                     cardWrapper.classList.add("is-flying");
-                }, 950);
+                }, 900);
 
-                // Step 3: Show ticket in center & slide hand into bottom-right
+                // Show ticket & slide hand up from bottom-right
                 setTimeout(() => {
                     ticketStage.classList.remove("hidden");
-                    requestAnimationFrame(() => {
-                        ticketCard.classList.add("is-visible");
-                        dragHint.classList.add("is-visible");
-                        handZone.classList.add("is-visible");
-                    });
+                    // Trigger reflow for smooth transition
+                    void ticketCard.offsetWidth;
+                    ticketCard.classList.add("is-visible");
+                    dragHint.classList.add("is-visible");
+                    handZone.classList.add("is-visible");
                 }, 1450);
             }
 
             /**
-             * Step 4 -> 5: Hand catches the ticket and attempts direct navigation.
+             * Step 4 -> 5: Hand catches the ticket, attempts direct navigation,
+             * and smoothly slides the version selection card back down from the top.
              */
             function catchTicketAndNavigate() {
                 handZone.classList.remove("is-hovering");
@@ -621,7 +615,48 @@
                             "Could not redirect automatically in this browser context. Open the path below directly:"
                         );
                     }
+
+                    // Slide the version selector back down from the top after download/navigation is triggered
+                    setTimeout(() => {
+                        if (resultModal.classList.contains("hidden")) {
+                            slideCardBackDown();
+                        }
+                    }, 900);
                 }, 520);
+            }
+
+            /**
+             * Smoothly hides the hand and ticket, then brings the version selector
+             * card back down from above the viewport and unfolds it.
+             */
+            function slideCardBackDown() {
+                // Hide ticket & slide hand back down
+                ticketStage.classList.add("hidden");
+                ticketCard.classList.remove("is-visible", "is-dragging", "is-caught");
+                ticketCard.style.transform = "";
+                dragHint.classList.remove("is-visible");
+                handZone.classList.remove("is-visible", "is-hovering", "is-catching");
+
+                // Prepare drag & sequence state
+                currentOffsetX = 0;
+                currentOffsetY = 0;
+                isDragging = false;
+
+                // Ensure card starts above the screen, then smoothly animate down
+                cardWrapper.classList.remove("is-flying");
+                cardWrapper.classList.add("is-returning");
+
+                // Unfold the envelope slightly after it starts dropping back into view
+                setTimeout(() => {
+                    cardWrapper.classList.remove("is-folded");
+                }, 250);
+
+                // Clean up returning class & re-enable form once animation finishes
+                setTimeout(() => {
+                    cardWrapper.classList.remove("is-returning");
+                    openBtn.disabled = false;
+                    isSequenceActive = false;
+                }, 850);
             }
 
             /**
@@ -659,7 +694,7 @@
                 handZone.classList.remove("is-visible", "is-hovering", "is-catching");
 
                 // Reset card
-                cardWrapper.classList.remove("is-flying", "is-folded");
+                cardWrapper.classList.remove("is-flying", "is-folded", "is-returning");
             }
 
             /**
