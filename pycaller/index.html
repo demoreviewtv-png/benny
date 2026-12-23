@@ -1,0 +1,762 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Python — Version Launcher</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 3D Perspective Stage */
+        .perspective-stage {
+            perspective: 1200px;
+        }
+
+        /* Card / Envelope Folding Container */
+        .card-wrapper {
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.34, 1.15, 0.64, 1), opacity 0.45s ease;
+        }
+
+        .card-wrapper.is-folded {
+            transform: scale(0.72) rotateX(10deg);
+        }
+
+        .card-wrapper.is-flying {
+            transition: transform 0.8s cubic-bezier(0.55, -0.25, 0.85, 0.35), opacity 0.6s ease 0.25s;
+            transform: translateY(-135vh) scale(0.45) rotate(-8deg);
+            opacity: 0;
+        }
+
+        /* Returning from top after download */
+        .card-wrapper.is-returning {
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            transform: translateY(0) scale(1) rotate(0deg);
+            opacity: 1;
+        }
+
+        /* Card inner content fade as envelope closes */
+        .card-content {
+            transition: opacity 0.35s ease, transform 0.45s ease;
+        }
+
+        .card-wrapper.is-folded .card-content {
+            opacity: 0;
+            transform: scale(0.92);
+        }
+
+        /* Origami Envelope Overlay */
+        .envelope-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transform-style: preserve-3d;
+            transition: opacity 0.35s ease;
+        }
+
+        .card-wrapper.is-folded .envelope-overlay {
+            opacity: 1;
+        }
+
+        /* Top Flap (folds down from top edge) */
+        .env-flap-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 54%;
+            transform-origin: top center;
+            transform: rotateX(175deg);
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0.15s;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+            z-index: 30;
+        }
+
+        .card-wrapper.is-folded .env-flap-top {
+            transform: rotateX(0deg);
+        }
+
+        /* Bottom/Side Folds */
+        .env-fold-base {
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            border: 1px solid #334155;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Emerald Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0) rotate(-30deg);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s;
+            z-index: 40;
+        }
+
+        .card-wrapper.is-folded .wax-seal {
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        }
+
+        /* Ticket Entrance & Dragging */
+        .ticket-stage {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 50;
+            padding: 1rem;
+        }
+
+        .ticket {
+            pointer-events: auto;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            opacity: 0;
+            transform: translateY(-60px) scale(0.82) rotate(-4deg);
+            transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .ticket.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotate(-1.5deg);
+        }
+
+        .ticket.is-dragging {
+            cursor: grabbing;
+            transition: box-shadow 0.15s ease;
+            box-shadow: 0 28px 60px -12px rgba(16, 185, 129, 0.35), 0 0 0 1px rgba(16, 185, 129, 0.45);
+        }
+
+        .ticket.is-caught {
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.35s ease 0.1s;
+            opacity: 0;
+        }
+
+        /* Ticket Notch Cutouts */
+        .ticket-notch-left,
+        .ticket-notch-right {
+            position: absolute;
+            top: 50%;
+            width: 18px;
+            height: 18px;
+            background: #020617;
+            border-radius: 9999px;
+            transform: translateY(-50%);
+            border: 1px solid #334155;
+        }
+        .ticket-notch-left { left: -10px; }
+        .ticket-notch-right { right: -10px; }
+
+        /* Hand Container in Bottom Right */
+        .hand-zone {
+            position: fixed;
+            bottom: -220px;
+            right: -12px;
+            width: 210px;
+            height: 210px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            pointer-events: none;
+            z-index: 45;
+            transition: bottom 0.6s cubic-bezier(0.34, 1.35, 0.64, 1), transform 0.35s ease;
+        }
+
+        .hand-zone.is-visible {
+            bottom: -14px;
+        }
+
+        .hand-zone.is-hovering {
+            transform: scale(1.08) translate(-6px, -8px);
+        }
+
+        .hand-zone.is-catching {
+            transform: scale(0.95) rotate(-6deg) translate(4px, 28px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hand-halo {
+            position: absolute;
+            top: 18px;
+            right: 28px;
+            width: 132px;
+            height: 132px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0) 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            animation: pulseHalo 2.2s ease-in-out infinite;
+        }
+
+        .hand-zone.is-visible .hand-halo {
+            opacity: 0.7;
+        }
+
+        .hand-zone.is-hovering .hand-halo {
+            opacity: 1;
+            transform: scale(1.22);
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.45) 0%, rgba(16, 185, 129, 0) 70%);
+        }
+
+        .hand-ring {
+            position: absolute;
+            top: 26px;
+            right: 36px;
+            width: 116px;
+            height: 116px;
+            border-radius: 9999px;
+            border: 2px dashed rgba(52, 211, 153, 0.45);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .hand-zone.is-visible .hand-ring {
+            opacity: 1;
+        }
+
+        .hand-zone.is-hovering .hand-ring {
+            border-style: solid;
+            border-color: #34d399;
+            transform: scale(1.1);
+        }
+
+        @keyframes pulseHalo {
+            0%, 100% { transform: scale(0.95); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* Hint text fade */
+        .drag-hint {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease 0.25s, transform 0.4s ease 0.25s;
+        }
+        .drag-hint.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* SVG Finger Tuck */
+        .hand-fingers {
+            transform-origin: 100px 135px;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .hand-zone.is-catching .hand-fingers {
+            transform: scaleY(0.84) translateY(8px);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.-bottom-24{bottom:-6rem}.-left-24{left:-6rem}.-right-24{right:-6rem}.-top-24{top:-6rem}.right-0{right:0px}.z-50{z-index:50}.mx-3{margin-left:0.75rem;margin-right:0.75rem}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-7{margin-bottom:1.75rem}.mr-2{margin-right:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-1\.5{height:0.375rem}.h-12{height:3rem}.h-3\.5{height:0.875rem}.h-36{height:9rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-80{height:20rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-3\.5{width:0.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-80{width:20rem}.w-full{width:100%}.max-w-\[330px\]{max-width:330px}.max-w-sm{max-width:24rem}.shrink-0{flex-shrink:0}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}.cursor-pointer{cursor:pointer}.appearance-none{-webkit-appearance:none;appearance:none}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-emerald-300\/60{border-color:rgb(110 231 183 / 0.6)}.border-emerald-500\/20{border-color:rgb(16 185 129 / 0.2)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/10{background-color:rgb(5 150 105 / 0.1)}.bg-slate-700\/20{background-color:rgb(51 65 85 / 0.2)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-slate-950\/75{background-color:rgb(2 6 23 / 0.75)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-emerald-400{--tw-gradient-to:rgb(52 211 153 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #34d399 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-600{--tw-gradient-to:#059669 var(--tw-gradient-to-position)}.to-emerald-700{--tw-gradient-to:#047857 var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#020617 var(--tw-gradient-to-position)}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pr-10{padding-right:2.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.text-\[10px\]{font-size:10px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-50{--tw-text-opacity:1;color:rgb(236 253 245 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-900\/30{--tw-shadow-color:rgb(6 78 59 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-950\/80{--tw-shadow-color:rgb(2 44 34 / 0.8);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-2xl{--tw-drop-shadow:drop-shadow(0 25px 25px rgb(0 0 0 / 0.15));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-emerald-500\/30 *::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200 *::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.selection\:bg-emerald-500\/30::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.hover\:border-slate-600:hover{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129 / var(--tw-ring-opacity, 1))}.focus\:ring-emerald-500\/20:focus{--tw-ring-color:rgb(16 185 129 / 0.2)}.focus\:ring-offset-2:focus{--tw-ring-offset-width:2px}.focus\:ring-offset-slate-900:focus{--tw-ring-offset-color:#0f172a}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}}</style></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen overflow-hidden flex items-center justify-center p-4 sm:p-6 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Subtle Ambient Glow -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-24 -left-24 w-80 h-80 bg-emerald-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-slate-700/20 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Main Stage -->
+    <div class="perspective-stage relative w-full max-w-sm">
+
+        <!-- Foldable Card / Letter -->
+        <main id="cardWrapper" class="card-wrapper relative w-full bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+
+            <!-- Standard UI Content -->
+            <div class="card-content">
+                <!-- Header -->
+                <div class="text-center mb-7">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">Minecraft Python</h1>
+                    <p class="text-sm text-slate-400 mt-1">Select a version to open.</p>
+                </div>
+
+                <!-- Selector Form -->
+                <form id="versionForm" class="space-y-5">
+                    <!-- Version Dropdown -->
+                    <div>
+                        <label for="versionSelect" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-2">
+                            Version
+                        </label>
+                        <div class="relative">
+                            <select id="versionSelect" class="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-3 pr-10 text-sm font-mono text-white outline-none transition-all cursor-pointer"><option value="ver1.py">ver1.py</option><option value="ver2.py">ver2.py</option><option value="ver3.py">ver3.py</option><option value="ver4.py">ver4.py</option><option value="latest.py">latest.py</option></select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subtle Live Path Preview -->
+                    <div class="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3.5 py-2.5">
+                        <span class="text-xs text-slate-500 shrink-0">Path</span>
+                        <code id="pathPreview" class="text-xs font-mono text-emerald-400 truncate">./minecraftpy/ver1.py</code>
+                    </div>
+
+                    <!-- Prominent Open Version Button -->
+                    <button type="submit" id="openBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-emerald-900/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Open Version</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Origami Envelope Overlay (Revealed on Fold) -->
+            <div class="envelope-overlay" aria-hidden="true">
+                <div class="env-fold-base">
+                    <!-- Bottom & Side Envelope Creases -->
+                    <svg class="w-full h-full" viewBox="0 0 360 280" preserveAspectRatio="none">
+                        <!-- Left flap -->
+                        <polygon points="0,0 180,145 0,280" fill="#1e293b" stroke="#334155" stroke-width="1.5"></polygon>
+                        <!-- Right flap -->
+                        <polygon points="360,0 180,145 360,280" fill="#1e293b" stroke="#334155" stroke-width="1.5"></polygon>
+                        <!-- Bottom flap -->
+                        <polygon points="0,280 180,128 360,280" fill="#0f172a" stroke="#334155" stroke-width="1.5"></polygon>
+                    </svg>
+                </div>
+
+                <!-- Folding Top Flap -->
+                <div class="env-flap-top">
+                    <svg class="w-full h-full" viewBox="0 0 360 155" preserveAspectRatio="none">
+                        <polygon points="0,0 360,0 180,152" fill="#1e293b" stroke="#475569" stroke-width="1.5"></polygon>
+                    </svg>
+                </div>
+
+                <!-- Emerald Wax Seal -->
+                <div class="wax-seal">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 border-2 border-emerald-300/60 shadow-lg shadow-emerald-950/80 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Ticket Overlay Stage -->
+    <div id="ticketStage" class="ticket-stage hidden">
+        <!-- Draggable Boarding-Pass Ticket -->
+        <div id="ticketCard" role="button" tabindex="0" aria-label="Draggable version ticket" class="ticket relative w-full max-w-[330px] bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Top Accent Bar -->
+            <div class="h-1.5 bg-gradient-to-r from-emerald-600 via-emerald-400 to-emerald-600"></div>
+
+            <!-- Upper Ticket Body -->
+            <div class="px-5 pt-4 pb-3 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400">Boarding Pass</p>
+                    <h2 class="text-base font-bold text-white tracking-tight mt-0.5">Minecraft Python</h2>
+                </div>
+                <span id="ticketVersionBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono font-semibold text-emerald-300">
+                    ver1.py
+                </span>
+            </div>
+
+            <!-- Perforated Divider -->
+            <div class="relative flex items-center my-1">
+                <div class="ticket-notch-left"></div>
+                <div class="w-full border-t border-dashed border-slate-700 mx-3"></div>
+                <div class="ticket-notch-right"></div>
+            </div>
+
+            <!-- Lower Ticket Body -->
+            <div class="px-5 pt-3 pb-4">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Destination Path</p>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                    <code id="ticketPath" class="text-xs font-mono text-emerald-400 truncate">./minecraftpy/ver1.py</code>
+                    <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subtle Drag Hint -->
+        <p id="dragHint" class="drag-hint mt-6 text-xs font-medium text-slate-400 flex items-center gap-1.5 pointer-events-none">
+            <span>Drag ticket to hand</span>
+            <svg class="w-3.5 h-3.5 text-emerald-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </p>
+    </div>
+
+    <!-- Catching Hand in Bottom-Right Corner -->
+    <div id="handZone" class="hand-zone" aria-hidden="true">
+        <div class="hand-halo"></div>
+        <div class="hand-ring"></div>
+        <!-- Clean Stylized SVG Open Hand -->
+        <svg class="relative w-36 h-36 drop-shadow-2xl mr-2 mb-1" viewBox="0 0 180 180" fill="none">
+            <!-- Sleeve / Cuff -->
+            <path d="M126 180 L146 132 L180 144 L180 180 Z" fill="#0f172a" stroke="#334155" stroke-width="2.5"></path>
+            <path d="M122 140 L166 154" stroke="#10b981" stroke-width="4" stroke-linecap="round"></path>
+
+            <!-- Wrist & Palm -->
+            <path d="M62 126 C52 110 50 92 58 84 L124 94 C138 106 142 128 134 148 L112 162 C88 158 72 144 62 126 Z" fill="#1e293b" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"></path>
+
+            <!-- Fingers (Tuck slightly when catching) -->
+            <g class="hand-fingers">
+                <!-- Thumb -->
+                <path d="M62 126 C42 116 28 104 34 92 C40 82 54 90 66 102" fill="#1e293b" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Index -->
+                <path d="M60 88 L46 52 C44 43 56 38 60 47 L74 84" fill="#1e293b" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Middle -->
+                <path d="M74 84 L68 38 C67 28 80 27 82 37 L90 83" fill="#1e293b" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Ring -->
+                <path d="M90 83 L92 42 C93 32 106 33 105 43 L105 87" fill="#1e293b" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Pinky -->
+                <path d="M106 87 L116 58 C119 50 130 54 127 63 L119 94" fill="#1e293b" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </g>
+
+            <!-- Palm Accent -->
+            <path d="M76 116 C86 106 102 106 112 118" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity="0.65"></path>
+        </svg>
+    </div>
+
+    <!-- Fallback Notice Overlay (shown only if navigation throws an error) -->
+    <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6 text-center space-y-4">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-white">Navigation Blocked</h2>
+                <p id="resultText" class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    Could not redirect automatically. Open the path below directly.
+                </p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
+                <code id="resultPath" class="text-xs font-mono text-emerald-400 break-all">./minecraftpy/ver1.py</code>
+            </div>
+            <button type="button" id="resetBtn" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold py-2.5 px-4 rounded-xl transition-all cursor-pointer">
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        /**
+         * ============================================================
+         * CONFIGURATION — Edit these values to update your versions
+         * ============================================================
+         */
+        const BASE_PATH = "./pycaller/";
+
+        const VERSIONS = [
+            "pycaller.py"
+        ];
+
+        /**
+         * Initialize the application once the DOM is ready.
+         */
+        document.addEventListener("DOMContentLoaded", () => {
+            // DOM References
+            const cardWrapper = document.getElementById("cardWrapper");
+            const versionForm = document.getElementById("versionForm");
+            const versionSelect = document.getElementById("versionSelect");
+            const pathPreview = document.getElementById("pathPreview");
+            const openBtn = document.getElementById("openBtn");
+
+            const ticketStage = document.getElementById("ticketStage");
+            const ticketCard = document.getElementById("ticketCard");
+            const ticketVersionBadge = document.getElementById("ticketVersionBadge");
+            const ticketPath = document.getElementById("ticketPath");
+            const dragHint = document.getElementById("dragHint");
+
+            const handZone = document.getElementById("handZone");
+
+            const resultModal = document.getElementById("resultModal");
+            const resultText = document.getElementById("resultText");
+            const resultPath = document.getElementById("resultPath");
+            const resetBtn = document.getElementById("resetBtn");
+
+            // Drag & Sequence State
+            let isDragging = false;
+            let isSequenceActive = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let currentOffsetX = 0;
+            let currentOffsetY = 0;
+            let activeTargetPath = "";
+
+            /**
+             * Populates the version dropdown from the VERSIONS array.
+             */
+            function populateVersions() {
+                versionSelect.innerHTML = "";
+                VERSIONS.forEach((version) => {
+                    const option = document.createElement("option");
+                    option.value = version;
+                    option.textContent = version;
+                    versionSelect.appendChild(option);
+                });
+            }
+
+            /**
+             * Updates the live destination path preview.
+             */
+            function updatePreview() {
+                const selected = versionSelect.value || "";
+                activeTargetPath = `${BASE_PATH}${selected}`;
+                pathPreview.textContent = activeTargetPath;
+            }
+
+            /**
+             * Checks whether the dragged ticket overlaps with the catching hand zone.
+             * @returns {boolean}
+             */
+            function isOverHand() {
+                const ticketRect = ticketCard.getBoundingClientRect();
+                const handRect = handZone.getBoundingClientRect();
+                return !(
+                    ticketRect.right < handRect.left + 20 ||
+                    ticketRect.left > handRect.right - 20 ||
+                    ticketRect.bottom < handRect.top + 20 ||
+                    ticketRect.top > handRect.bottom - 20
+                );
+            }
+
+            /**
+             * Step 1 -> 3: Folds the card into a letter, flies it off the top,
+             * then reveals the draggable ticket and the catching hand.
+             */
+            function startOrigamiSequence() {
+                if (isSequenceActive) return;
+                const selected = versionSelect.value;
+                if (!selected) return;
+
+                isSequenceActive = true;
+                openBtn.disabled = true;
+                activeTargetPath = `${BASE_PATH}${selected}`;
+
+                // Populate ticket text
+                ticketVersionBadge.textContent = selected;
+                ticketPath.textContent = activeTargetPath;
+
+                // Fold card into envelope
+                cardWrapper.classList.add("is-folded");
+
+                // Fly envelope off top of screen after fold completes
+                setTimeout(() => {
+                    cardWrapper.classList.add("is-flying");
+                }, 900);
+
+                // Show ticket & slide hand up from bottom-right
+                setTimeout(() => {
+                    ticketStage.classList.remove("hidden");
+                    // Trigger reflow for smooth transition
+                    void ticketCard.offsetWidth;
+                    ticketCard.classList.add("is-visible");
+                    dragHint.classList.add("is-visible");
+                    handZone.classList.add("is-visible");
+                }, 1450);
+            }
+
+            /**
+             * Step 4 -> 5: Hand catches the ticket, attempts direct navigation,
+             * and smoothly slides the version selection card back down from the top.
+             */
+            function catchTicketAndNavigate() {
+                handZone.classList.remove("is-hovering");
+                handZone.classList.add("is-catching");
+                dragHint.classList.remove("is-visible");
+
+                // Tuck ticket into the hand
+                const handRect = handZone.getBoundingClientRect();
+                const ticketRect = ticketCard.getBoundingClientRect();
+                const dx = (handRect.left + handRect.width * 0.48) - (ticketRect.left + ticketRect.width / 2);
+                const dy = (handRect.top + handRect.height * 0.52) - (ticketRect.top + ticketRect.height / 2);
+
+                ticketCard.classList.add("is-caught");
+                ticketCard.style.transform = `translate(${currentOffsetX + dx}px, ${currentOffsetY + dy}px) scale(0.28) rotate(14deg)`;
+
+                // Direct navigation inside a simple try/catch
+                setTimeout(() => {
+                    try {
+                        window.location.href = activeTargetPath;
+                    } catch (err) {
+                        showResultModal(
+                            "Could not redirect automatically in this browser context. Open the path below directly:"
+                        );
+                    }
+
+                    // Slide the version selector back down from the top after download/navigation is triggered
+                    setTimeout(() => {
+                        if (resultModal.classList.contains("hidden")) {
+                            slideCardBackDown();
+                        }
+                    }, 900);
+                }, 520);
+            }
+
+            /**
+             * Smoothly hides the hand and ticket, then brings the version selector
+             * card back down from above the viewport and unfolds it.
+             */
+            function slideCardBackDown() {
+                // Hide ticket & slide hand back down
+                ticketStage.classList.add("hidden");
+                ticketCard.classList.remove("is-visible", "is-dragging", "is-caught");
+                ticketCard.style.transform = "";
+                dragHint.classList.remove("is-visible");
+                handZone.classList.remove("is-visible", "is-hovering", "is-catching");
+
+                // Prepare drag & sequence state
+                currentOffsetX = 0;
+                currentOffsetY = 0;
+                isDragging = false;
+
+                // Ensure card starts above the screen, then smoothly animate down
+                cardWrapper.classList.remove("is-flying");
+                cardWrapper.classList.add("is-returning");
+
+                // Unfold the envelope slightly after it starts dropping back into view
+                setTimeout(() => {
+                    cardWrapper.classList.remove("is-folded");
+                }, 250);
+
+                // Clean up returning class & re-enable form once animation finishes
+                setTimeout(() => {
+                    cardWrapper.classList.remove("is-returning");
+                    openBtn.disabled = false;
+                    isSequenceActive = false;
+                }, 850);
+            }
+
+            /**
+             * Shows the fallback modal if navigation throws an error.
+             * @param {string} message
+             */
+            function showResultModal(message) {
+                resultText.textContent = message;
+                resultPath.textContent = activeTargetPath;
+                resultModal.classList.remove("hidden");
+                resultModal.classList.add("flex");
+            }
+
+            /**
+             * Resets the entire experience back to the version selector card.
+             */
+            function resetExperience() {
+                isSequenceActive = false;
+                isDragging = false;
+                currentOffsetX = 0;
+                currentOffsetY = 0;
+                openBtn.disabled = false;
+
+                // Hide modal
+                resultModal.classList.add("hidden");
+                resultModal.classList.remove("flex");
+
+                // Reset ticket
+                ticketStage.classList.add("hidden");
+                ticketCard.classList.remove("is-visible", "is-dragging", "is-caught");
+                ticketCard.style.transform = "";
+                dragHint.classList.remove("is-visible");
+
+                // Reset hand
+                handZone.classList.remove("is-visible", "is-hovering", "is-catching");
+
+                // Reset card
+                cardWrapper.classList.remove("is-flying", "is-folded", "is-returning");
+            }
+
+            /**
+             * Pointer Events for smooth mouse & touch dragging
+             */
+            ticketCard.addEventListener("pointerdown", (event) => {
+                if (!ticketCard.classList.contains("is-visible") || ticketCard.classList.contains("is-caught")) return;
+                isDragging = true;
+                ticketCard.setPointerCapture(event.pointerId);
+                ticketCard.classList.add("is-dragging");
+                dragStartX = event.clientX - currentOffsetX;
+                dragStartY = event.clientY - currentOffsetY;
+            });
+
+            ticketCard.addEventListener("pointermove", (event) => {
+                if (!isDragging) return;
+                currentOffsetX = event.clientX - dragStartX;
+                currentOffsetY = event.clientY - dragStartY;
+                const tilt = Math.max(-12, Math.min(12, currentOffsetX * 0.04));
+                ticketCard.style.transform = `translate(${currentOffsetX}px, ${currentOffsetY}px) scale(1.03) rotate(${tilt}deg)`;
+
+                if (isOverHand()) {
+                    handZone.classList.add("is-hovering");
+                } else {
+                    handZone.classList.remove("is-hovering");
+                }
+            });
+
+            function handlePointerUp(event) {
+                if (!isDragging) return;
+                isDragging = false;
+                if (ticketCard.hasPointerCapture(event.pointerId)) {
+                    ticketCard.releasePointerCapture(event.pointerId);
+                }
+                ticketCard.classList.remove("is-dragging");
+
+                if (isOverHand()) {
+                    catchTicketAndNavigate();
+                } else {
+                    // Spring back to center
+                    currentOffsetX = 0;
+                    currentOffsetY = 0;
+                    ticketCard.style.transform = "";
+                    handZone.classList.remove("is-hovering");
+                }
+            }
+
+            ticketCard.addEventListener("pointerup", handlePointerUp);
+            ticketCard.addEventListener("pointercancel", handlePointerUp);
+
+            /**
+             * Form & Button Listeners
+             */
+            versionSelect.addEventListener("change", updatePreview);
+
+            versionForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                startOrigamiSequence();
+            });
+
+            resetBtn.addEventListener("click", resetExperience);
+
+            // Populate versions & initial path preview on load
+            populateVersions();
+            updatePreview();
+        });
+    </script>
+
+</body></html>
