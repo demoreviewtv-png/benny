@@ -1,3 +1,5 @@
+# python -m pip install aiortc av numpy sounddevice pillow soundfile
+
 import asyncio
 import base64
 import collections
@@ -55,7 +57,6 @@ except ImportError:
     np = None  # type: ignore[assignment]
     sd = None  # type: ignore[assignment]
     HAS_AUDIO_CORE = False
-
 try:
     from aiortc import (
         MediaStreamTrack,
