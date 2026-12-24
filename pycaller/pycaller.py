@@ -443,11 +443,16 @@ class LiveVideoTrack(MediaStreamTrack):
         self._log = log_fn or (lambda _m: None)
         self._pts = 0
         self._start = time.monotonic()
+        self._screen_warned = False
         self._cam_container = None
         self._cam_iter = None
         if self.mode == "camera" and os.name == "nt" and av is not None:
             try:
-                self._cam_container = av.open("video=Integrated Camera", format="dshow", options={"video_size": f"{VIDEO_WIDTH}x{VIDEO_HEIGHT}"})
+                self._cam_container = av.open(
+                    "video=Integrated Camera",
+                    format="dshow",
+                    options={"video_size": f"{VIDEO_WIDTH}x{VIDEO_HEIGHT}"},
+                )
                 self._cam_iter = self._cam_container.decode(video=0)
             except Exception:
                 self._cam_container = None
@@ -460,7 +465,7 @@ class LiveVideoTrack(MediaStreamTrack):
             draw = ImageDraw.Draw(img)
             x = int((elapsed * 140) % max(1, VIDEO_WIDTH - 60))
             draw.rectangle((x, 140, x + 60, 200), fill=(59, 130, 246))
-            label = "SCREEN SHARE" if self.mode == "screen" else "CAMERA (NO WEBCAM)"
+            label = "SCREEN SHARE (FALLBACK)" if self.mode == "screen" else "CAMERA (NO WEBCAM)"
             draw.text((20, 20), f"{label}  {elapsed:04.1f}s", fill=(238, 242, 247))
             return np.asarray(img, dtype=np.uint8)
         arr = np.zeros((VIDEO_HEIGHT, VIDEO_WIDTH, 3), dtype=np.uint8)
@@ -469,13 +474,42 @@ class LiveVideoTrack(MediaStreamTrack):
         arr[:, :, 2] = 48
         return arr
 
-    def _capture_rgb_frame(self) -> np.ndarray:
-        if self.mode == "screen" and HAS_PIL and ImageGrab is not None:
+    def _grab_screen_image(self):
+        if not HAS_PIL or ImageGrab is None:
+            return None
+        try:
+            return ImageGrab.grab(all_screens=True)
+        except TypeError:
             try:
-                shot = ImageGrab.grab().convert("RGB").resize((VIDEO_WIDTH, VIDEO_HEIGHT))
-                return np.asarray(shot, dtype=np.uint8)
+                return ImageGrab.grab()
             except Exception:
+                return None
+        except Exception:
+            try:
+                return ImageGrab.grab()
+            except Exception:
+                return None
+
+    def _capture_rgb_frame(self) -> np.ndarray:
+        if self.mode == "screen":
+            if not HAS_PIL or ImageGrab is None:
+                if not self._screen_warned:
+                    self._screen_warned = True
+                    self._log(f"Pillow required for desktop capture. Install with: {INSTALL_ALL_CMD}")
                 return self._make_fallback_rgb()
+            shot = self._grab_screen_image()
+            if shot is not None:
+                try:
+                    resized = shot.convert("RGB").resize((VIDEO_WIDTH, VIDEO_HEIGHT))
+                    return np.asarray(resized, dtype=np.uint8)
+                except Exception as exc:
+                    if not self._screen_warned:
+                        self._screen_warned = True
+                        self._log(f"Screen frame error: {exc}")
+            elif not self._screen_warned:
+                self._screen_warned = True
+                self._log("Screen grab unavailable — using fallback frame.")
+            return self._make_fallback_rgb()
 
         if self.mode == "camera" and self._cam_iter is not None:
             try:
@@ -493,7 +527,11 @@ class LiveVideoTrack(MediaStreamTrack):
     async def recv(self) -> "av.VideoFrame":
         if self.readyState != "live":
             raise MediaStreamTrack._MediaStreamError("Track ended")  # type: ignore[attr-defined]
-        await asyncio.sleep(1.0 / VIDEO_FPS)
+        interval = 1.0 / VIDEO_FPS
+        target = self._start + (self._pts + 1) * interval
+        delay = target - time.monotonic()
+        if delay > 0:
+            await asyncio.sleep(delay)
         rgb = self._capture_rgb_frame()
         if self._preview_cb:
             try:
@@ -943,12 +981,33 @@ class WebRTCFirebaseVoiceEngine:
 
     async def _attach_video_track_to_peers(self, track: LiveVideoTrack) -> None:
         with self.peers_lock:
-            pcs = [p.get("pc") for p in self.peers.values() if p.get("pc") is not None]
-        for pc in pcs:
+            peer_items = [(uid, dict(info)) for uid, info in self.peers.items() if uid != self.user_id]
+        for peer_uid, info in peer_items:
+            pc = info.get("pc")
+            peer_username = info.get("username") or peer_uid
+            if pc is None:
+                continue
             try:
                 pc.addTrack(track)
-            except Exception:
-                pass
+                offer = await pc.createOffer()
+                await pc.setLocalDescription(offer)
+                await asyncio.sleep(0.3)
+                local_desc = pc.localDescription
+                if local_desc:
+                    self.firebase.send_signal(
+                        peer_uid,
+                        f"reneg_{int(time.time() * 1000)}_{uuid.uuid4().hex[:6]}",
+                        {
+                            "type": "RENEGOTIATE_OFFER",
+                            "from_uid": self.user_id,
+                            "from_username": self.username,
+                            "sdp": local_desc.sdp,
+                            "sdp_type": local_desc.type,
+                        },
+                    )
+                    self._log(f"Sent screen/video update to @{peer_username}")
+            except Exception as exc:
+                self._log(f"Video renegotiation error with @{peer_username}: {exc}")
 
     def _stop_video_track(self) -> None:
         if self._video_track is not None:
@@ -1113,6 +1172,14 @@ class WebRTCFirebaseVoiceEngine:
                 self._start_local_media_if_needed()
                 self._run_rtc(self._handle_remote_offer(sender_uid, sender_name, sdp, sdp_type))
 
+        elif msg_type == "RENEGOTIATE_OFFER":
+            if is_self:
+                return
+            sdp = msg.get("sdp")
+            sdp_type = msg.get("sdp_type")
+            if isinstance(sdp, str) and isinstance(sdp_type, str):
+                self._run_rtc(self._handle_renegotiate_offer(sender_uid, sender_name, sdp, sdp_type))
+
         elif msg_type == "ANSWER":
             if is_self:
                 return
@@ -1223,6 +1290,30 @@ class WebRTCFirebaseVoiceEngine:
                 },
             )
             self._log(f"Sent WebRTC answer to @{peer_username}")
+
+    async def _handle_renegotiate_offer(self, peer_uid: str, peer_username: str, sdp: str, sdp_type: str) -> None:
+        with self.peers_lock:
+            info = self.peers.get(peer_uid)
+            pc = info.get("pc") if info else None
+        if pc is None:
+            pc = self._create_peer_connection(peer_uid, peer_username)
+        await pc.setRemoteDescription(RTCSessionDescription(sdp=sdp, type=sdp_type))
+        answer = await pc.createAnswer()
+        await pc.setLocalDescription(answer)
+        await asyncio.sleep(0.3)
+        local_desc = pc.localDescription
+        if local_desc:
+            self.firebase.send_signal(
+                peer_uid,
+                f"ans_{int(time.time() * 1000)}_{uuid.uuid4().hex[:6]}",
+                {
+                    "type": "ANSWER",
+                    "from_uid": self.user_id,
+                    "from_username": self.username,
+                    "sdp": local_desc.sdp,
+                    "sdp_type": local_desc.type,
+                },
+            )
 
     async def _handle_remote_answer(self, peer_uid: str, peer_username: str, sdp: str, sdp_type: str) -> None:
         with self.peers_lock:
@@ -1925,7 +2016,6 @@ class PulseCallGUI:
             row=0, column=1, sticky="ew", padx=(3, 0)
         )
 
-        # Center column: Video Preview + Chat + Local File Sending
         center_col = ttk.Frame(outer, style="App.TFrame")
         center_col.grid(row=1, column=1, sticky="nsew", padx=(0, 8))
 
@@ -1934,13 +2024,13 @@ class PulseCallGUI:
         ttk.Label(video_card, text="Video & Screen Share Preview", style="Card.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 4))
         self.video_canvas = tk.Canvas(video_card, width=340, height=130, bg=BG_INPUT, highlightthickness=0)
         self.video_canvas.grid(row=1, column=0, sticky="ew")
-        self.video_canvas.create_text(170, 65, text="No active video/screen stream", fill=FG_MUTED, font=("Segoe UI", 9))
+        self._reset_video_canvas()
 
         chat_card = ttk.Frame(center_col, style="Card.TFrame", padding=10)
         chat_card.grid(row=1, column=0, sticky="nsew")
 
         chat_hdr = ttk.Frame(chat_card, style="Card.TFrame")
-        chat_hdr.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 6))
+        chat_hdr.grid(row=0, column=0, columnspan=4, sticky="ew", pady=(0, 6))
         chat_hdr.columnconfigure(0, weight=1)
         self.chat_title_var = tk.StringVar(value="💬 Global Chat")
         ttk.Label(chat_hdr, textvariable=self.chat_title_var, style="Card.TLabel").grid(row=0, column=0, sticky="w")
@@ -2123,8 +2213,13 @@ class PulseCallGUI:
         )
         self.log_text.grid(row=3, column=0, columnspan=3, sticky="ew")
 
+    def _reset_video_canvas(self) -> None:
+        self._video_photo_ref = None
+        self.video_canvas.delete("all")
+        self.video_canvas.create_text(170, 65, text="No active video/screen stream", fill=FG_MUTED, font=("Segoe UI", 9))
+
     def _on_video_frame(self, rgb_arr) -> None:
-        if not HAS_PIL:
+        if not HAS_PIL or (not self.engine.camera_enabled and not self.engine.screen_sharing and not self.engine.in_call):
             return
         now = time.monotonic()
         if now - self._last_video_ts < 0.08:
@@ -2133,6 +2228,9 @@ class PulseCallGUI:
 
         def _paint() -> None:
             if not self.root.winfo_exists():
+                return
+            if not self.engine.camera_enabled and not self.engine.screen_sharing and not self.engine.in_call:
+                self._reset_video_canvas()
                 return
             try:
                 img = Image.fromarray(rgb_arr).resize((340, 130))
@@ -2611,6 +2709,8 @@ class PulseCallGUI:
                 return
             self.cam_btn.configure(text="Stop Cam" if self.engine.camera_enabled else "Camera")
             self.screen_btn.configure(text="Stop Share" if self.engine.screen_sharing else "Share Screen")
+            if not self.engine.camera_enabled and not self.engine.screen_sharing and not self.engine.in_call:
+                self._reset_video_canvas()
 
             with self.engine.peers_lock:
                 peer_list = list(self.engine.peers.values())
